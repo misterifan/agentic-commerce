@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import type { CatalogProvider, Product, SearchQuery } from "./types";
 
-const GENERIC_QUERIES = new Set(["semua", "produk", "apa saja", "katalog", "all"]);
+const GENERIC_QUERIES = new Set(["all", "everything", "products", "catalogue", "catalog"]);
 
 function normalize(s: string): string {
   return s.toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}\s]/gu, " ");
@@ -31,7 +31,7 @@ export class MockCatalogProvider implements CatalogProvider {
       .filter(({ minVariant }) => (minPrice === undefined || minVariant >= minPrice) && (maxPrice === undefined || minVariant <= maxPrice))
       .sort((a, b) => b.score - a.score || a.minVariant - b.minVariant);
 
-    // Keep only the best matches, so "sepatu lari" doesn't return socks just because they share "lari"
+    // Keep only the best matches, so "running shoes" doesn't return socks just because they share "running"
     const best = scored[0]?.score ?? 0;
     const matches = scored.filter((s) => s.score === best);
     return { results: matches.slice(0, limit).map((s) => s.p), totalFound: matches.length };

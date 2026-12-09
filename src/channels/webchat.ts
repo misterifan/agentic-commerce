@@ -40,7 +40,7 @@ webchat.get("/api/chat/poll", (c) => {
 webchat.get("/", (c) => c.html(PAGE));
 
 const PAGE = `<!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -66,7 +66,7 @@ const PAGE = `<!doctype html>
 <body>
 <header><span>${config.storeName}</span><small>web chat demo</small></header>
 <div id="log"></div>
-<form id="f"><input id="t" autocomplete="off" placeholder="Ketik pesan... (reset untuk mulai ulang)" autofocus><button>Kirim</button></form>
+<form id="f"><input id="t" autocomplete="off" placeholder="Type a message... (reset to start over)" autofocus><button>Send</button></form>
 <script>
 let id;
 try { id = localStorage.getItem("chat-id"); } catch {}
@@ -105,7 +105,7 @@ function render(messages) {
 }
 async function post(payload, shown) {
   add("me", esc(shown));
-  const typing = add("bot typing", "mengetik...");
+  const typing = add("bot typing", "typing...");
   try {
     const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, ...payload }) });
     const data = await r.json();
@@ -113,7 +113,7 @@ async function post(payload, shown) {
     render(data.messages || []);
   } catch (e) {
     typing.remove();
-    add("bot", "Gagal terhubung ke server.");
+    add("bot", "Couldn't reach the server.");
   }
 }
 document.getElementById("f").onsubmit = (e) => {

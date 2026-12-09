@@ -9,9 +9,9 @@ import { redact } from "./redact";
 
 export type Inbound = { type: "text"; text: string } | { type: "button"; id: string } | { type: "unsupported" };
 
-const HANDOVER_RE = /\b(admin|cs|customer service|manusia|orang asli|operator)\b/i;
-const MSG_HANDOVER = "Baik kak, percakapan ini saya teruskan ke admin ya. Admin akan membalas secepatnya di jam kerja.";
-const MSG_BUSY = "Maaf kak, sistem kami sedang sibuk. Coba kirim ulang pesannya sebentar lagi ya.";
+const HANDOVER_RE = /\b(admin|cs|customer service|human|real person|operator|staff)\b/i;
+const MSG_HANDOVER = "No worries, I'm passing this chat to our admin. They'll reply as soon as possible during business hours.";
+const MSG_BUSY = "Sorry, our system is a bit busy right now. Please try sending your message again in a moment.";
 
 /**
  * Channel-agnostic entry point. Order of gates matters:
@@ -23,13 +23,13 @@ export async function handleInbound(userId: string, inbound: Inbound): Promise<v
 
   try {
     if (inbound.type === "unsupported") {
-      if (s.mode === "BOT") out.push({ kind: "text", text: "Maaf kak, untuk saat ini aku baru bisa membaca pesan teks." });
+      if (s.mode === "BOT") out.push({ kind: "text", text: "Sorry, I can only read text messages for now." });
       return;
     }
 
     if (inbound.type === "text" && inbound.text.trim().toLowerCase() === "reset") {
       resetSession(userId);
-      await send(userId, { kind: "text", text: "Sesi direset. Ada yang bisa dibantu?" });
+      await send(userId, { kind: "text", text: "Session reset. How can I help?" });
       return;
     }
 
@@ -59,7 +59,7 @@ export async function handleInbound(userId: string, inbound: Inbound): Promise<v
     if (s.awaiting) {
       const done = captureShipping(userId, s, text, out);
       if (!done) return;
-      await agentTurn(userId, s, `[SISTEM] Data kirim tersimpan. Kota tujuan: ${getProfile(userId)?.city}. Lanjutkan pesanan.`, out);
+      await agentTurn(userId, s, `[SYSTEM] Shipping details saved. Destination city: ${getProfile(userId)?.city}. Continue the order.`, out);
       return;
     }
 
@@ -76,16 +76,16 @@ async function handleButton(userId: string, s: Session, id: string, out: OutMsg[
     out.push(await confirmDraft(userId, s, draftId));
   } else if (action === "EDIT") {
     s.draft = null;
-    out.push({ kind: "text", text: "Oke kak, mau ubah apa? Misalnya ganti ukuran, tambah barang, atau hapus barang." });
+    out.push({ kind: "text", text: "Sure, what would you like to change? For example a different size, adding an item, or removing one." });
   }
 }
 
 /** Returns true once name, city and address are all stored. */
 function captureShipping(userId: string, s: Session, text: string, out: OutMsg[]): boolean {
-  if (text.toLowerCase() === "batal") {
+  if (text.toLowerCase() === "cancel") {
     s.awaiting = null;
     s.pendingProfile = {};
-    out.push({ kind: "text", text: "Oke, pengisian data kirim dibatalkan." });
+    out.push({ kind: "text", text: "Okay, shipping details cancelled. Type *checkout* when you're ready." });
     return false;
   }
   const value = text.slice(0, 300);
@@ -93,12 +93,12 @@ function captureShipping(userId: string, s: Session, text: string, out: OutMsg[]
     case "NAME":
       s.pendingProfile.name = value;
       s.awaiting = "CITY";
-      out.push({ kind: "text", text: "Kota tujuan pengiriman?" });
+      out.push({ kind: "text", text: "Which city are we shipping to?" });
       return false;
     case "CITY":
       s.pendingProfile.city = value;
       s.awaiting = "ADDRESS";
-      out.push({ kind: "text", text: "Alamat lengkapnya? (jalan, nomor, kecamatan, kode pos)" });
+      out.push({ kind: "text", text: "And the full address? (street, number, district, postcode)" });
       return false;
     case "ADDRESS":
       saveProfile(userId, { name: s.pendingProfile.name ?? "-", city: s.pendingProfile.city ?? "-", address: value });

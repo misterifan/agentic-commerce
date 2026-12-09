@@ -84,19 +84,19 @@ export async function draftSummary(draft: Draft, profile: Profile) {
   const msg: OutMsg = {
     kind: "buttons",
     text: [
-      "*Ringkasan pesanan*",
+      "*Order summary*",
       ...lines,
       "",
       `Subtotal: ${rupiah(cart.subtotal)}`,
-      `Ongkir: ${rupiah(config.shippingFee)}`,
+      `Shipping: ${rupiah(config.shippingFee)}`,
       `*Total: ${rupiah(total)}*`,
       "",
-      `Dikirim ke: ${profile.name}, ${profile.city}`,
-      "Tekan *Konfirmasi* untuk membuat pesanan.",
+      `Ship to: ${profile.name}, ${profile.city}`,
+      "Tap *Confirm* to place your order.",
     ].join("\n"),
     buttons: [
-      { id: `CONFIRM:${draft.id}`, title: "Konfirmasi" },
-      { id: `EDIT:${draft.id}`, title: "Ubah" },
+      { id: `CONFIRM:${draft.id}`, title: "Confirm" },
+      { id: `EDIT:${draft.id}`, title: "Edit" },
     ],
   };
   return { cart, total, msg };
@@ -128,25 +128,25 @@ export async function confirmDraft(userId: string, s: Session, draftId: string):
     | OrderRow
     | undefined;
   if (existing) {
-    return { kind: "text", text: `Pesanan *${existing.id}* sudah dibuat sebelumnya.\nLink bayar: ${paymentUrl(existing.id)}` };
+    return { kind: "text", text: `Order *${existing.id}* has already been placed.\nPayment link: ${paymentUrl(existing.id)}` };
   }
 
   const draft = s.draft;
   if (!draft || draft.id !== draftId) {
-    return { kind: "text", text: "Ringkasan ini sudah tidak berlaku. Ketik *checkout* untuk membuat ringkasan baru." };
+    return { kind: "text", text: "This summary is no longer valid. Type *checkout* for a new one." };
   }
   if (Date.now() > draft.expiresAt) {
     s.draft = null;
-    return { kind: "text", text: "Ringkasan pesanan sudah kedaluwarsa. Ketik *checkout* untuk membuat ringkasan baru." };
+    return { kind: "text", text: "This order summary has expired. Type *checkout* for a new one." };
   }
   const profile = getProfile(userId);
   if (!profile) {
-    return { kind: "text", text: "Data pengiriman belum lengkap. Ketik *checkout* untuk melanjutkan." };
+    return { kind: "text", text: "Shipping details are incomplete. Type *checkout* to continue." };
   }
   const problems = await checkStock(draft.lines);
   if (problems.length > 0) {
     s.draft = null;
-    return { kind: "text", text: "Maaf, stok salah satu barang berubah sebelum pesanan dibuat. Ketik *keranjang* untuk mengecek ulang." };
+    return { kind: "text", text: "Sorry, stock for one of your items changed before the order was placed. Type *cart* to check again." };
   }
 
   const { cart, total } = await draftSummary(draft, profile);
@@ -160,7 +160,7 @@ export async function confirmDraft(userId: string, s: Session, draftId: string):
   s.draft = null;
   return {
     kind: "text",
-    text: `Pesanan *${orderId}* berhasil dibuat.\nTotal: *${rupiah(total)}*\n\nSilakan bayar lewat link ini:\n${paymentUrl(orderId)}`,
+    text: `Order *${orderId}* placed.\nTotal: *${rupiah(total)}*\n\nPay using this link:\n${paymentUrl(orderId)}`,
   };
 }
 

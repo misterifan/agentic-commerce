@@ -39,12 +39,12 @@ const defs = [
   tool({
     name: "search_products",
     description:
-      "Cari produk di katalog toko. Gunakan SETIAP kali pelanggan menanyakan produk, kategori, atau kisaran harga. " +
-      "Hasil tool adalah satu-satunya sumber nama produk dan harga yang boleh disebut.",
+      "Search the shop catalogue. Use EVERY time the customer asks about products, categories, or price ranges. " +
+      "Tool results are the only allowed source of product names and prices.",
     schema: z.object({
-      query: z.string().min(2).describe("Kata kunci produk dari pesan pelanggan, mis. 'sepatu lari'"),
-      min_price: z.number().optional().describe("Harga minimum dalam IDR"),
-      max_price: z.number().optional().describe("Harga maksimum dalam IDR, mis. 500000 untuk 'di bawah 500rb'"),
+      query: z.string().min(2).describe("Product keywords from the customer's message, e.g. 'running shoes'"),
+      min_price: z.number().optional().describe("Minimum price in IDR"),
+      max_price: z.number().optional().describe("Maximum price in IDR, e.g. 500000 for 'under 500k'"),
       limit: z.number().int().min(1).max(5).default(5),
     }),
     async run(input, ctx) {
@@ -73,11 +73,11 @@ const defs = [
   }),
   tool({
     name: "get_product_details",
-    description: "Ambil detail satu produk: deskripsi singkat, pilihan (ukuran/warna), dan semua varian beserta harga dan stok.",
+    description: "Get details for one product: short description, options (size/colour), and all variants with price and stock.",
     schema: z.object({ product_id: z.string() }),
     async run(input, ctx) {
       const p = await catalog.getProduct(input.product_id);
-      if (!p) throw new ToolError("NOT_FOUND", `Produk ${input.product_id} tidak ditemukan`);
+      if (!p) throw new ToolError("NOT_FOUND", `Product ${input.product_id} not found`);
       ctx.session.lastProductId = p.id;
       return {
         product_id: p.id,
@@ -97,11 +97,11 @@ const defs = [
   }),
   tool({
     name: "check_availability",
-    description: "Cek ulang stok dan harga terkini untuk satu varian dan jumlah tertentu. Wajib dipanggil sebelum menambah ke keranjang.",
+    description: "Re-check current stock and price for one variant and quantity. Must be called before adding to the cart.",
     schema: z.object({ variant_id: z.string(), quantity: z.number().int().min(1).default(1) }),
     async run(input) {
       const found = await catalog.getVariant(input.variant_id);
-      if (!found) throw new ToolError("NOT_FOUND", `Varian ${input.variant_id} tidak ditemukan`);
+      if (!found) throw new ToolError("NOT_FOUND", `Variant ${input.variant_id} not found`);
       const { variant } = found;
       return {
         variant_id: variant.id,
@@ -118,14 +118,14 @@ const defs = [
   }),
   tool({
     name: "update_cart",
-    description: "Tambah, ubah jumlah, atau hapus (quantity 0) satu varian di keranjang. Mengembalikan isi keranjang dan subtotal yang dihitung server.",
+    description: "Add, change the quantity of, or remove (quantity 0) one variant in the cart. Returns the cart contents and the server-calculated subtotal.",
     schema: z.object({ variant_id: z.string(), quantity: z.number().int().min(0).max(10) }),
     async run(input, ctx) {
       const found = await catalog.getVariant(input.variant_id);
-      if (!found) throw new ToolError("NOT_FOUND", `Varian ${input.variant_id} tidak ditemukan`);
+      if (!found) throw new ToolError("NOT_FOUND", `Variant ${input.variant_id} not found`);
       const qa = found.variant.quantityAvailable;
       if (input.quantity > 0 && qa !== null && qa < input.quantity) {
-        throw new ToolError("PRECONDITION", `Stok ${found.product.title} (${found.variant.title}) hanya ${qa}`);
+        throw new ToolError("PRECONDITION", `Only ${qa} in stock for ${found.product.title} (${found.variant.title})`);
       }
       const cart = ctx.session.cart.filter((l) => l.variantId !== input.variant_id);
       if (input.quantity > 0) cart.push({ variantId: input.variant_id, quantity: input.quantity });
@@ -136,7 +136,7 @@ const defs = [
   }),
   tool({
     name: "view_cart",
-    description: "Lihat isi keranjang dan subtotal terkini. Gunakan ini setiap kali butuh total, jangan menghitung sendiri.",
+    description: "View the current cart contents and subtotal. Use this whenever you need a total; never calculate it yourself.",
     schema: Empty,
     async run(_input, ctx) {
       return viewCart(ctx.session.cart);
@@ -145,34 +145,34 @@ const defs = [
   tool({
     name: "request_shipping_details",
     description:
-      "Pastikan nama dan alamat kirim tersedia. Kalau belum ada, SERVER yang akan menanyakannya langsung ke pelanggan. " +
-      "Jangan pernah menanyakan nama, nomor HP, atau alamat sendiri.",
+      "Make sure a shipping name and address are on file. If not, the SERVER asks the customer directly. " +
+      "Never ask for a name, phone number, or address yourself.",
     schema: Empty,
     async run(_input, ctx) {
       const profile = getProfile(ctx.userId);
       if (profile) return { status: "ALREADY_ON_FILE", ship_to_city: profile.city };
       ctx.session.awaiting = "NAME";
       ctx.session.pendingProfile = {};
-      ctx.after.push({ kind: "text", text: "Untuk pengiriman, boleh minta *nama penerima*?" });
+      ctx.after.push({ kind: "text", text: "For delivery, could I get the *recipient's name*?" });
       return {
         status: "REQUESTED",
-        note: "Server sedang menanyakan data kirim langsung ke pelanggan. Cukup beri tahu pelanggan untuk mengisi pertanyaan berikutnya.",
+        note: "The server is asking the customer for shipping details directly. Just tell the customer to answer the next questions.",
       };
     },
   }),
   tool({
     name: "prepare_order",
     description:
-      "Buat ringkasan pesanan dari isi keranjang. Server lalu mengirim ringkasan dan tombol Konfirmasi ke pelanggan. " +
-      "Ini BUKAN membuat pesanan; pesanan baru dibuat setelah pelanggan menekan tombol Konfirmasi.",
+      "Build an order summary from the cart. The server then sends the summary and a Confirm button to the customer. " +
+      "This does NOT create the order; the order is only created after the customer taps Confirm.",
     schema: z.object({ notes: z.string().max(200).optional() }),
     async run(_input, ctx) {
       const s = ctx.session;
-      if (s.cart.length === 0) throw new ToolError("PRECONDITION", "Keranjang masih kosong");
+      if (s.cart.length === 0) throw new ToolError("PRECONDITION", "Cart is empty");
       const profile = getProfile(ctx.userId);
-      if (!profile) throw new ToolError("PRECONDITION", "Data kirim belum ada; panggil request_shipping_details dulu");
+      if (!profile) throw new ToolError("PRECONDITION", "No shipping details yet; call request_shipping_details first");
       const problems = await checkStock(s.cart);
-      if (problems.length > 0) return { error: { code: "OUT_OF_STOCK", message: "Stok tidak cukup", problems } };
+      if (problems.length > 0) return { error: { code: "OUT_OF_STOCK", message: "Not enough stock", problems } };
 
       const draft = createDraft(s);
       const { cart, total, msg } = await draftSummary(draft, profile);
@@ -186,17 +186,17 @@ const defs = [
         currency: CURRENCY,
         ship_to_city: profile.city,
         expires_at: new Date(draft.expiresAt).toISOString(),
-        note: "Ringkasan dan tombol Konfirmasi sudah dikirim server. Minta pelanggan menekan tombol Konfirmasi.",
+        note: "The server has sent the summary and Confirm button. Ask the customer to tap Confirm.",
       };
     },
   }),
   tool({
     name: "get_order_status",
-    description: "Cek status pesanan milik pelanggan ini berdasarkan nomor pesanan (format AC-XXXXXX).",
+    description: "Check the status of this customer's order by order number (format AC-XXXXXX).",
     schema: z.object({ order_id: z.string() }),
     async run(input, ctx) {
       const order = getOrderForUser(ctx.userId, input.order_id);
-      if (!order) throw new ToolError("NOT_FOUND", `Pesanan ${input.order_id} tidak ditemukan untuk pelanggan ini`);
+      if (!order) throw new ToolError("NOT_FOUND", `Order ${input.order_id} not found for this customer`);
       return {
         order_id: order.id,
         status: order.status,
@@ -210,15 +210,15 @@ const defs = [
   tool({
     name: "handover_to_human",
     description:
-      "Serahkan percakapan ke admin manusia: pelanggan minta admin, komplain (barang rusak, refund, salah kirim), " +
-      "pertanyaan di luar kemampuan tools, atau pelanggan terlihat frustrasi.",
+      "Hand the conversation over to a human admin: customer asks for an admin, complains (damaged item, refund, wrong item sent), " +
+      "asks something beyond the tools, or seems frustrated.",
     schema: z.object({
       reason: z.enum(["CUSTOMER_REQUEST", "COMPLAINT", "OUT_OF_SCOPE", "REPEATED_FAILURE"]),
-      summary: z.string().max(200).describe("Ringkasan konteks belanja untuk admin, tanpa data pribadi"),
+      summary: z.string().max(200).describe("Summary of the shopping context for the admin, without personal data"),
     }),
     async run(_input, ctx) {
       setMode(ctx.session, "HUMAN");
-      return { status: "HANDED_OVER", eta_text: "secepatnya di jam kerja" };
+      return { status: "HANDED_OVER", eta_text: "as soon as possible during business hours" };
     },
   }),
 ];
@@ -243,7 +243,7 @@ export async function executeTool(
   ctx: ToolContext,
 ): Promise<{ result: ToolResult; isError: boolean }> {
   const def = byName.get(name);
-  if (!def) return { result: { error: { code: "NOT_FOUND", message: `Tool ${name} tidak dikenal` } }, isError: true };
+  if (!def) return { result: { error: { code: "NOT_FOUND", message: `Unknown tool ${name}` } }, isError: true };
   const parsed = def.schema.safeParse(input);
   if (!parsed.success) {
     return { result: { error: { code: "INVALID_INPUT", message: z.prettifyError(parsed.error) } }, isError: true };
@@ -253,6 +253,6 @@ export async function executeTool(
     return { result, isError: "error" in result };
   } catch (err) {
     if (err instanceof ToolError) return { result: { error: { code: err.code, message: err.message } }, isError: true };
-    return { result: { error: { code: "UPSTREAM_TIMEOUT", message: "Sistem katalog sedang bermasalah" } }, isError: true };
+    return { result: { error: { code: "UPSTREAM_TIMEOUT", message: "Catalogue system is having problems" } }, isError: true };
   }
 }

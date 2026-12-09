@@ -1,52 +1,56 @@
 # agentic-commerce
 
-AI sales agent di WhatsApp dengan Claude. POC untuk talk "Membedah Agentic Commerce".
+An AI sales agent for WhatsApp, built with Claude. A proof of concept for a talk on agentic commerce.
 
-Satu service TypeScript: webhook WhatsApp dibalas 200 seketika, pesan diproses di background lewat tool loop Claude, dan semua harga, stok, serta total hanya berasal dari hasil tool.
+One TypeScript service: the WhatsApp webhook gets an instant 200, messages are processed in the background through a Claude tool loop, and every price, stock level and total comes only from tool results, never from the model.
 
-## Menjalankan
+The demo shop is a running gear store in Indonesia, so prices are in Rupiah (IDR).
+
+## Running it
+
+Requires Node.js 22.13 or later (it uses the built-in `node:sqlite`).
 
 ```bash
 npm install
-cp .env.example .env   # isi ANTHROPIC_API_KEY
-npm run dev
+cp .env.example .env   # add your ANTHROPIC_API_KEY
+npm start
 ```
 
-Buka http://localhost:3000 untuk web chat. Web chat adalah kanal utama demo saat ini. Agent loop, tools, dan alur checkout-nya sama persis dengan WhatsApp, hanya kanalnya yang berbeda. Biarkan semua `WA_*` di `.env` kosong untuk mode ini.
+Open http://localhost:3000 for the web chat. The web chat is the main demo channel: the agent loop, tools and checkout flow are exactly the same as WhatsApp, only the channel differs. Leave every `WA_*` value in `.env` empty for this mode.
 
-Skrip demo singkat:
+Use `npm run dev` for development (auto-restarts on file changes).
 
-1. `ada sepatu lari di bawah 500rb?`
-2. `yang hitam ukuran 42 ada?` lalu `masukin 1 ke keranjang`
-3. `checkout`, isi nama, kota, alamat, lalu tekan **Konfirmasi**
-4. Buka link bayar, tekan **Bayar sekarang**, dan notifikasi lunas masuk ke chat
-5. `mau ngobrol sama admin` (bot berhenti membalas), lalu `reset`
+Short demo script:
 
-## Menyambungkan WhatsApp Cloud API (fase berikutnya)
+1. `any running shoes under 500k?`
+2. `do you have the black one in size 42?` then `add 1 to my cart`
+3. `checkout`, enter a name, city and address, then tap **Confirm**
+4. Open the payment link, tap **Pay now**, and the payment confirmation arrives in the chat
+5. `can I talk to an admin` (the bot stops replying), then `reset`
 
-Kode kanal WhatsApp sudah ada, tapi belum dites ke nomor sungguhan. Langkahnya:
+## Connecting the WhatsApp Cloud API
 
-1. developers.facebook.com: buat app dengan use case WhatsApp dan hubungkan ke business portfolio.
-2. WhatsApp > API Setup: catat **Phone number ID**, lalu tambahkan nomor HP demo ke daftar penerima (recipient list).
-3. App settings > Basic: catat **App secret**.
-4. Business Settings > System users: buat system user (admin), assign app dan WhatsApp account, lalu generate token dengan izin `whatsapp_business_messaging` dan `whatsapp_business_management`. Jangan pakai token sementara dari dashboard, karena cepat kedaluwarsa.
-5. Isi `WA_*` di `.env`. `WA_VERIFY_TOKEN` bebas, asal sama dengan yang diisi di Meta.
-6. Jalankan tunnel, mis. `cloudflared tunnel --url http://localhost:3000`, lalu isi `PUBLIC_BASE_URL` dengan URL tunnel.
-7. WhatsApp > Configuration: callback URL `https://<tunnel>/webhook`, verify token sesuai `.env`, lalu subscribe field `messages`.
-8. Kirim pesan dari HP demo ke nomor test.
+The WhatsApp channel code is in place but hasn't been tested against a real number yet. Steps:
 
-## Struktur
+1. developers.facebook.com: create an app with the WhatsApp use case and connect it to a business portfolio.
+2. WhatsApp > API Setup: note the **Phone number ID**, then add your demo phone number to the recipient list.
+3. App settings > Basic: note the **App secret**.
+4. Business Settings > System users: create a system user (admin), assign the app and WhatsApp account, then generate a token with the `whatsapp_business_messaging` and `whatsapp_business_management` permissions. Don't use the temporary token from the dashboard, as it expires quickly.
+5. Fill in the `WA_*` values in `.env`. `WA_VERIFY_TOKEN` can be anything, as long as it matches what you enter in Meta.
+6. Start a tunnel, e.g. `cloudflared tunnel --url http://localhost:3000`, then set `PUBLIC_BASE_URL` to the tunnel URL.
+7. WhatsApp > Configuration: set the callback URL to `https://<tunnel>/webhook`, the verify token to match `.env`, then subscribe to the `messages` field.
+8. Send a message from your demo phone to the test number.
 
-| Path | Isi |
+## Structure
+
+| Path | Contents |
 | --- | --- |
-| `src/channels/whatsapp.ts` | Verifikasi webhook, signature, dedupe, ack 200, kirim teks/tombol |
-| `src/channels/webchat.ts` | Kanal web chat lokal |
-| `src/core/handle.ts` | Urutan gate: reset, tombol, handover, slot capture, lalu Claude |
-| `src/agent/loop.ts` | Tool loop Claude (maks. 5 putaran, log per tool call) |
-| `src/agent/tools.ts` | 9 tool dengan skema Zod; identitas pelanggan disuntik server |
-| `src/agent/prompt.ts` | System prompt statis (di-cache) + state sesi dinamis |
-| `src/catalog/` | `CatalogProvider` + katalog mock (IDR) di `data/products.json` |
-| `src/orders.ts` | Keranjang, draft, konfirmasi idempoten, status pesanan |
-| `src/pay.ts` | Halaman bayar simulasi |
-
-Desain lengkap ada di dokumen POC.
+| `src/channels/whatsapp.ts` | Webhook verification, signature check, dedupe, 200 ack, sending text and buttons |
+| `src/channels/webchat.ts` | Local web chat channel |
+| `src/core/handle.ts` | Gate order: reset, buttons, handover, slot capture, then Claude |
+| `src/agent/loop.ts` | Claude tool loop (max 5 turns, logs every tool call) |
+| `src/agent/tools.ts` | 9 tools with Zod schemas; the customer identity is injected by the server |
+| `src/agent/prompt.ts` | Static system prompt (cached) plus dynamic session state |
+| `src/catalog/` | `CatalogProvider` interface and a mock catalogue (IDR) in `data/products.json` |
+| `src/orders.ts` | Cart, draft, idempotent confirmation, order status |
+| `src/pay.ts` | Simulated payment page |

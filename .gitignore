@@ -49,3 +49,7 @@ next-env.d.ts
 
 # local database
 /data/*.db*
+
+# Internal notes, not shared publicly
+/docs/
+/POC*.md

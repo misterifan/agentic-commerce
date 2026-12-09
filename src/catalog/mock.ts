@@ -1,0 +1,51 @@
+import { readFileSync } from "node:fs";
+import type { CatalogProvider, Product, SearchQuery } from "./types";
+
+const GENERIC_QUERIES = new Set(["semua", "produk", "apa saja", "katalog", "all"]);
+
+function normalize(s: string): string {
+  return s.toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}\s]/gu, " ");
+}
+
+/** Local JSON catalog in IDR. Stable for demos and needs no network. */
+export class MockCatalogProvider implements CatalogProvider {
+  private products: Product[];
+
+  constructor(path = "data/products.json") {
+    this.products = JSON.parse(readFileSync(path, "utf8")) as Product[];
+  }
+
+  async search({ query, minPrice, maxPrice, limit }: SearchQuery) {
+    const q = normalize(query).trim();
+    const words = q.split(/\s+/).filter((w) => w.length >= 2);
+    const generic = GENERIC_QUERIES.has(q);
+
+    const scored = this.products
+      .map((p) => {
+        const hay = normalize([p.title, p.category, ...p.tags].join(" "));
+        const score = generic ? 1 : words.filter((w) => hay.includes(w)).length;
+        const minVariant = Math.min(...p.variants.map((v) => v.price));
+        return { p, score, minVariant };
+      })
+      .filter(({ score }) => score > 0)
+      .filter(({ minVariant }) => (minPrice === undefined || minVariant >= minPrice) && (maxPrice === undefined || minVariant <= maxPrice))
+      .sort((a, b) => b.score - a.score || a.minVariant - b.minVariant);
+
+    // Keep only the best matches, so "sepatu lari" doesn't return socks just because they share "lari"
+    const best = scored[0]?.score ?? 0;
+    const matches = scored.filter((s) => s.score === best);
+    return { results: matches.slice(0, limit).map((s) => s.p), totalFound: matches.length };
+  }
+
+  async getProduct(productId: string) {
+    return this.products.find((p) => p.id === productId) ?? null;
+  }
+
+  async getVariant(variantId: string) {
+    for (const product of this.products) {
+      const variant = product.variants.find((v) => v.id === variantId);
+      if (variant) return { product, variant };
+    }
+    return null;
+  }
+}

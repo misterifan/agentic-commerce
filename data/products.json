@@ -1,0 +1,130 @@
+[
+  {
+    "id": "nimbus",
+    "title": "Sepatu Lari Nimbus Ringan",
+    "description": "Sepatu lari jalan raya dengan bantalan empuk dan bobot 230 gram. Cocok untuk latihan harian dan 10K.",
+    "category": "sepatu",
+    "tags": ["sepatu", "lari", "running", "jogging", "road", "ringan"],
+    "options": ["Warna", "Ukuran"],
+    "variants": [
+      { "id": "nimbus-hitam-41", "title": "Hitam / 41", "price": 459000, "quantityAvailable": 4 },
+      { "id": "nimbus-hitam-42", "title": "Hitam / 42", "price": 459000, "quantityAvailable": 2 },
+      { "id": "nimbus-hitam-43", "title": "Hitam / 43", "price": 459000, "quantityAvailable": 5 },
+      { "id": "nimbus-putih-42", "title": "Putih / 42", "price": 459000, "quantityAvailable": 3 },
+      { "id": "nimbus-putih-43", "title": "Putih / 43", "price": 459000, "quantityAvailable": 0 }
+    ]
+  },
+  {
+    "id": "merapi",
+    "title": "Sepatu Lari Trail Merapi",
+    "description": "Sepatu trail dengan outsole bergerigi untuk jalur tanah dan bebatuan. Upper tahan cipratan air.",
+    "category": "sepatu",
+    "tags": ["sepatu", "lari", "trail", "running", "gunung", "outdoor"],
+    "options": ["Warna", "Ukuran"],
+    "variants": [
+      { "id": "merapi-hijau-41", "title": "Hijau / 41", "price": 689000, "quantityAvailable": 2 },
+      { "id": "merapi-hijau-42", "title": "Hijau / 42", "price": 689000, "quantityAvailable": 0 },
+      { "id": "merapi-abu-42", "title": "Abu-abu / 42", "price": 689000, "quantityAvailable": 3 },
+      { "id": "merapi-abu-43", "title": "Abu-abu / 43", "price": 689000, "quantityAvailable": 1 }
+    ]
+  },
+  {
+    "id": "kawi",
+    "title": "Sepatu Jalan Santai Kawi",
+    "description": "Sepatu kasual untuk jalan kaki dan aktivitas sehari-hari, sol karet anti selip.",
+    "category": "sepatu",
+    "tags": ["sepatu", "jalan", "kasual", "santai", "walking"],
+    "options": ["Warna", "Ukuran"],
+    "variants": [
+      { "id": "kawi-navy-40", "title": "Navy / 40", "price": 329000, "quantityAvailable": 6 },
+      { "id": "kawi-navy-42", "title": "Navy / 42", "price": 329000, "quantityAvailable": 4 },
+      { "id": "kawi-krem-42", "title": "Krem / 42", "price": 329000, "quantityAvailable": 2 }
+    ]
+  },
+  {
+    "id": "dryfit",
+    "title": "Kaos Lari DryFit",
+    "description": "Kaos lari bahan dry-fit yang cepat kering dan ringan, jahitan flatlock agar tidak lecet.",
+    "category": "pakaian",
+    "tags": ["kaos", "baju", "lari", "running", "dryfit", "atasan"],
+    "options": ["Warna", "Ukuran"],
+    "variants": [
+      { "id": "dryfit-hitam-m", "title": "Hitam / M", "price": 129000, "quantityAvailable": 10 },
+      { "id": "dryfit-hitam-l", "title": "Hitam / L", "price": 129000, "quantityAvailable": 8 },
+      { "id": "dryfit-oranye-m", "title": "Oranye / M", "price": 129000, "quantityAvailable": 5 },
+      { "id": "dryfit-oranye-xl", "title": "Oranye / XL", "price": 139000, "quantityAvailable": 3 }
+    ]
+  },
+  {
+    "id": "celana5",
+    "title": "Celana Pendek Lari 5 Inci",
+    "description": "Celana pendek lari dengan inner brief dan saku belakang untuk kunci atau gel.",
+    "category": "pakaian",
+    "tags": ["celana", "pendek", "lari", "running", "bawahan"],
+    "options": ["Ukuran"],
+    "variants": [
+      { "id": "celana5-m", "title": "M", "price": 159000, "quantityAvailable": 7 },
+      { "id": "celana5-l", "title": "L", "price": 159000, "quantityAvailable": 0 },
+      { "id": "celana5-xl", "title": "XL", "price": 159000, "quantityAvailable": 4 }
+    ]
+  },
+  {
+    "id": "kauskaki",
+    "title": "Kaus Kaki Lari (isi 3 pasang)",
+    "description": "Kaus kaki lari low-cut dengan bantalan di tumit, isi 3 pasang.",
+    "category": "aksesoris",
+    "tags": ["kaus kaki", "kaos kaki", "socks", "lari", "aksesoris"],
+    "options": ["Ukuran"],
+    "variants": [
+      { "id": "kauskaki-39-42", "title": "39-42", "price": 69000, "quantityAvailable": 20 },
+      { "id": "kauskaki-43-46", "title": "43-46", "price": 69000, "quantityAvailable": 12 }
+    ]
+  },
+  {
+    "id": "runbelt",
+    "title": "Tas Pinggang Running Belt",
+    "description": "Tas pinggang elastis untuk HP sampai 6,7 inci, tidak memantul saat berlari.",
+    "category": "aksesoris",
+    "tags": ["tas", "pinggang", "belt", "hp", "lari", "aksesoris"],
+    "options": ["Warna"],
+    "variants": [
+      { "id": "runbelt-hitam", "title": "Hitam", "price": 99000, "quantityAvailable": 9 },
+      { "id": "runbelt-biru", "title": "Biru", "price": 99000, "quantityAvailable": 0 }
+    ]
+  },
+  {
+    "id": "topi",
+    "title": "Topi Lari Ultralight",
+    "description": "Topi lari ringan dengan bahan berpori dan strap belakang yang bisa diatur.",
+    "category": "aksesoris",
+    "tags": ["topi", "cap", "lari", "aksesoris"],
+    "options": ["Warna"],
+    "variants": [
+      { "id": "topi-putih", "title": "Putih", "price": 89000, "quantityAvailable": 6 },
+      { "id": "topi-hitam", "title": "Hitam", "price": 89000, "quantityAvailable": 6 }
+    ]
+  },
+  {
+    "id": "jaketangin",
+    "title": "Jaket Angin Ringan",
+    "description": "Jaket windbreaker yang bisa dilipat ke saku sendiri, tahan gerimis.",
+    "category": "pakaian",
+    "tags": ["jaket", "windbreaker", "angin", "hujan", "lari", "outdoor"],
+    "options": ["Ukuran"],
+    "variants": [
+      { "id": "jaketangin-m", "title": "M", "price": 299000, "quantityAvailable": 3 },
+      { "id": "jaketangin-l", "title": "L", "price": 299000, "quantityAvailable": 2 }
+    ]
+  },
+  {
+    "id": "botol",
+    "title": "Botol Minum Lipat 500 ml",
+    "description": "Soft flask 500 ml yang bisa dilipat setelah kosong, bebas BPA.",
+    "category": "aksesoris",
+    "tags": ["botol", "minum", "flask", "hidrasi", "lari", "aksesoris"],
+    "options": [],
+    "variants": [
+      { "id": "botol-500", "title": "500 ml", "price": 75000, "quantityAvailable": 15 }
+    ]
+  }
+]

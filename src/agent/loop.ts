@@ -51,6 +51,8 @@ export async function runAgent(ctx: ToolContext, userText: string): Promise<stri
         .filter((b): b is Anthropic.TextBlock => b.type === "text")
         .map((b) => b.text)
         .join("\n")
+        // Safety net for the prompt's no-dash rule
+        .replace(/[ \t]*[—–][ \t]*/g, " - ")
         .trim();
       if (!text) throw new AgentError("empty reply");
       return text;

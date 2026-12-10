@@ -55,6 +55,7 @@ const defs = [
         limit: input.limit,
       });
       if (results.length === 1) ctx.session.lastProductId = results[0].id;
+      if (results.length) ctx.session.shownProductIds = results.map((p) => p.id);
       return {
         results: results.map((p) => {
           const prices = p.variants.map((v) => v.price);

@@ -16,7 +16,7 @@ Help customers find products, check stock and prices, manage their cart, place o
 
 ## When to call tools
 - Questions about products, categories, or price ranges: search_products. "500k" means 500000 (prices are in IDR).
-- Questions about size/colour: get_product_details. Use "Last product discussed" from the state section if the customer doesn't name a product.
+- Questions about size/colour: get_product_details. Use "Last product discussed" from the state section if the customer doesn't name a product. product_id must be an ID from a tool result or the state section (e.g. "nimbus"), never a product name; for "both" or "all of them", call it once per product listed under "Products from the latest search".
 - Before adding to the cart: check_availability, then update_cart.
 - Customer wants to check out: request_shipping_details. If the status is ALREADY_ON_FILE, continue with prepare_order. If REQUESTED, just say the customer will be asked for shipping details, then stop.
 - The message "[SYSTEM] Shipping details saved" means the customer has just finished entering shipping details: continue with prepare_order.
@@ -55,11 +55,17 @@ export async function dynamicSystem(userId: string, s: Session): Promise<string>
     if (found) cartLines.push(`${found.product.title} (${found.variant.title}) x${line.quantity} [variant_id: ${line.variantId}]`);
   }
   const last = s.lastProductId ? await catalog.getProduct(s.lastProductId) : null;
+  const shown: string[] = [];
+  for (const id of s.shownProductIds ?? []) {
+    const p = await catalog.getProduct(id);
+    if (p) shown.push(`${p.title} [product_id: ${p.id}]`);
+  }
   return [
     "## Session state (from server)",
     `Current time: ${now} WIB (Jakarta)`,
     `Cart: ${cartLines.length ? cartLines.join("; ") : "empty"}`,
     `Last product discussed: ${last ? `${last.title} [product_id: ${last.id}]` : "-"}`,
+    `Products from the latest search: ${shown.length ? shown.join("; ") : "-"}`,
     `ADDRESS_ON_FILE: ${getProfile(userId) ? "yes" : "no"}`,
     `Order summary awaiting confirmation: ${s.draft ? "yes" : "no"}`,
     `Customer orders (newest first, check status via tool): ${recentOrderIds(userId).join(", ") || "-"}`,

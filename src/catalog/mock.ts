@@ -34,7 +34,9 @@ export class InMemoryCatalogProvider implements CatalogProvider {
   }
 
   async getProduct(productId: string) {
-    return this.products.find((p) => p.id === productId) ?? null;
+    // Safety net: the model sometimes passes the product title instead of its ID
+    const byTitle = productId.trim().toLowerCase();
+    return this.products.find((p) => p.id === productId) ?? this.products.find((p) => p.title.toLowerCase() === byTitle) ?? null;
   }
 
   async getVariant(variantId: string) {

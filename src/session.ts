@@ -25,6 +25,8 @@ export interface Session {
   history: Anthropic.MessageParam[];
   cart: CartLine[];
   lastProductId: string | null;
+  /** Products from the latest search, so follow-ups like "both of them" can be resolved to IDs. Optional for older sessions. */
+  shownProductIds?: string[];
   draft: Draft | null;
   failures: number;
 }

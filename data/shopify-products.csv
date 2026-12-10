@@ -1,0 +1,29 @@
+Handle,Title,Body (HTML),Vendor,Type,Tags,Published,Option1 Name,Option1 Value,Option2 Name,Option2 Value,Variant SKU,Variant Inventory Tracker,Variant Inventory Qty,Variant Inventory Policy,Variant Fulfillment Service,Variant Price,Variant Requires Shipping,Variant Taxable,Status
+nimbus,Nimbus Lightweight Running Shoes,"Road running shoes with soft cushioning, weighing 230 grams. Great for daily training and 10K races.",Nusantara Run Co.,shoes,"shoes, running, road, jogging, lightweight, sneakers",TRUE,Colour,Black,Size,41,nimbus-black-41,shopify,4,deny,manual,459000,TRUE,FALSE,active
+nimbus,,,,,,,,Black,,42,nimbus-black-42,shopify,2,deny,manual,459000,TRUE,FALSE,
+nimbus,,,,,,,,Black,,43,nimbus-black-43,shopify,5,deny,manual,459000,TRUE,FALSE,
+nimbus,,,,,,,,White,,42,nimbus-white-42,shopify,3,deny,manual,459000,TRUE,FALSE,
+nimbus,,,,,,,,White,,43,nimbus-white-43,shopify,0,deny,manual,459000,TRUE,FALSE,
+merapi,Merapi Trail Running Shoes,Trail shoes with a lugged outsole for dirt and rocky tracks. Splash-resistant upper.,Nusantara Run Co.,shoes,"shoes, running, trail, mountain, hiking, outdoor",TRUE,Colour,Green,Size,41,merapi-green-41,shopify,2,deny,manual,689000,TRUE,FALSE,active
+merapi,,,,,,,,Green,,42,merapi-green-42,shopify,0,deny,manual,689000,TRUE,FALSE,
+merapi,,,,,,,,Grey,,42,merapi-grey-42,shopify,3,deny,manual,689000,TRUE,FALSE,
+merapi,,,,,,,,Grey,,43,merapi-grey-43,shopify,1,deny,manual,689000,TRUE,FALSE,
+kawi,Kawi Casual Walking Shoes,"Casual shoes for walking and everyday wear, with a non-slip rubber sole.",Nusantara Run Co.,shoes,"shoes, walking, casual, everyday, sneakers",TRUE,Colour,Navy,Size,40,kawi-navy-40,shopify,6,deny,manual,329000,TRUE,FALSE,active
+kawi,,,,,,,,Navy,,42,kawi-navy-42,shopify,4,deny,manual,329000,TRUE,FALSE,
+kawi,,,,,,,,Cream,,42,kawi-cream-42,shopify,2,deny,manual,329000,TRUE,FALSE,
+dryfit,DryFit Running Tee,"Lightweight, quick-drying running tee with flatlock seams to prevent chafing.",Nusantara Run Co.,apparel,"tee, t-shirt, shirt, top, running, dryfit",TRUE,Colour,Black,Size,M,dryfit-black-m,shopify,10,deny,manual,129000,TRUE,FALSE,active
+dryfit,,,,,,,,Black,,L,dryfit-black-l,shopify,8,deny,manual,129000,TRUE,FALSE,
+dryfit,,,,,,,,Orange,,M,dryfit-orange-m,shopify,5,deny,manual,129000,TRUE,FALSE,
+dryfit,,,,,,,,Orange,,XL,dryfit-orange-xl,shopify,3,deny,manual,139000,TRUE,FALSE,
+shorts5,5-Inch Running Shorts,Running shorts with an inner brief and a back pocket for keys or gels.,Nusantara Run Co.,apparel,"shorts, bottoms, running",TRUE,Size,M,,,shorts5-m,shopify,7,deny,manual,159000,TRUE,FALSE,active
+shorts5,,,,,,,,L,,,shorts5-l,shopify,0,deny,manual,159000,TRUE,FALSE,
+shorts5,,,,,,,,XL,,,shorts5-xl,shopify,4,deny,manual,159000,TRUE,FALSE,
+socks,Running Socks (3-pack),"Low-cut running socks with heel cushioning, pack of 3 pairs.",Nusantara Run Co.,accessories,"socks, running, accessories",TRUE,Size,39-42,,,socks-39-42,shopify,20,deny,manual,69000,TRUE,FALSE,active
+socks,,,,,,,,43-46,,,socks-43-46,shopify,12,deny,manual,69000,TRUE,FALSE,
+runbelt,Running Belt,Stretchy waist belt for phones up to 6.7 inches. Doesn't bounce while you run.,Nusantara Run Co.,accessories,"belt, waist, bag, phone, running, accessories",TRUE,Colour,Black,,,runbelt-black,shopify,9,deny,manual,99000,TRUE,FALSE,active
+runbelt,,,,,,,,Blue,,,runbelt-blue,shopify,0,deny,manual,99000,TRUE,FALSE,
+cap,Ultralight Running Cap,Lightweight running cap in breathable fabric with an adjustable back strap.,Nusantara Run Co.,accessories,"cap, hat, running, accessories",TRUE,Colour,White,,,cap-white,shopify,6,deny,manual,89000,TRUE,FALSE,active
+cap,,,,,,,,Black,,,cap-black,shopify,6,deny,manual,89000,TRUE,FALSE,
+windbreaker,Lightweight Windbreaker,Windbreaker jacket that packs into its own pocket. Handles light rain.,Nusantara Run Co.,apparel,"jacket, windbreaker, rain, running, outdoor",TRUE,Size,M,,,windbreaker-m,shopify,3,deny,manual,299000,TRUE,FALSE,active
+windbreaker,,,,,,,,L,,,windbreaker-l,shopify,2,deny,manual,299000,TRUE,FALSE,
+flask,500 ml Collapsible Soft Flask,500 ml soft flask that folds down when empty. BPA-free.,Nusantara Run Co.,accessories,"flask, bottle, water, hydration, running, accessories",TRUE,Title,Default Title,,,flask-500,shopify,15,deny,manual,75000,TRUE,FALSE,active

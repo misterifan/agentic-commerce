@@ -28,6 +28,18 @@ Short demo script:
 4. Open the payment link, tap **Pay now**, and the payment confirmation arrives in the chat
 5. `can I talk to an admin` (the bot stops replying), then `reset`
 
+## Using a Shopify catalogue
+
+The catalogue can come from a Shopify store through the Storefront API instead of the local mock. Only the catalogue moves to Shopify; cart, checkout and payment stay in this service.
+
+1. Generate an import file with the same products as the mock: `node scripts/shopify-csv.mjs > data/shopify-products.csv`, then import it under Products > **Import**. Make sure the store currency is IDR.
+2. Install the **Headless** sales channel, create a storefront, and under Storefront API permissions enable reading products and product inventory. Save.
+3. Publish the products to the Headless channel (Products > select all > **Include in sales channels**).
+4. Set `SHOPIFY_STORE_DOMAIN` and `SHOPIFY_STOREFRONT_TOKEN` in `.env`. Use the private token (`shpat_...`), since the token only lives on the server.
+5. Check the connection with `npx tsx scripts/check-shopify.ts`, then set `CATALOG_PROVIDER=shopify`.
+
+Products are matched by handle and variants by SKU, so IDs are identical to the mock and you can switch back with `CATALOG_PROVIDER=mock` at any time.
+
 ## Connecting the WhatsApp Cloud API
 
 The WhatsApp channel code is in place but hasn't been tested against a real number yet. Steps:
@@ -51,6 +63,7 @@ The WhatsApp channel code is in place but hasn't been tested against a real numb
 | `src/agent/loop.ts` | Claude tool loop (max 5 turns, logs every tool call) |
 | `src/agent/tools.ts` | 9 tools with Zod schemas; the customer identity is injected by the server |
 | `src/agent/prompt.ts` | Static system prompt (cached) plus dynamic session state |
-| `src/catalog/` | `CatalogProvider` interface and a mock catalogue (IDR) in `data/products.json` |
+| `src/catalog/` | `CatalogProvider` interface, a mock catalogue (IDR) in `data/products.json`, and a Shopify Storefront API provider |
+| `scripts/` | Shopify CSV generator and connection check |
 | `src/orders.ts` | Cart, draft, idempotent confirmation, order status |
 | `src/pay.ts` | Simulated payment page |

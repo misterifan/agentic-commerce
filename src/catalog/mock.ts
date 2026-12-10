@@ -7,13 +7,9 @@ function normalize(s: string): string {
   return s.toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}\s]/gu, " ");
 }
 
-/** Local JSON catalog in IDR. Stable for demos and needs no network. */
-export class MockCatalogProvider implements CatalogProvider {
-  private products: Product[];
-
-  constructor(path = "data/products.json") {
-    this.products = JSON.parse(readFileSync(path, "utf8")) as Product[];
-  }
+/** Searches an in-memory product list. Shared by the mock and Shopify providers so search behaves the same. */
+export class InMemoryCatalogProvider implements CatalogProvider {
+  constructor(protected products: Product[]) {}
 
   async search({ query, minPrice, maxPrice, limit }: SearchQuery) {
     const q = normalize(query).trim();
@@ -47,5 +43,12 @@ export class MockCatalogProvider implements CatalogProvider {
       if (variant) return { product, variant };
     }
     return null;
+  }
+}
+
+/** Local JSON catalog in IDR. Stable for demos and needs no network. */
+export class MockCatalogProvider extends InMemoryCatalogProvider {
+  constructor(path = "data/products.json") {
+    super(JSON.parse(readFileSync(path, "utf8")) as Product[]);
   }
 }

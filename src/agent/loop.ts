@@ -39,6 +39,7 @@ export async function runAgent(ctx: ToolContext, userText: string): Promise<stri
         in: res.usage.input_tokens,
         out: res.usage.output_tokens,
         cache_read: res.usage.cache_read_input_tokens,
+        cache_write: res.usage.cache_creation_input_tokens,
       },
       "claude",
     );

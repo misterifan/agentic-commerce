@@ -10,7 +10,7 @@ function createCatalog(): CatalogProvider {
     case "shopify":
       return new ShopifyCatalogProvider();
     default:
-      throw new Error(`CATALOG_PROVIDER "${config.catalogProvider}" belum diimplementasikan`);
+      throw new Error(`CATALOG_PROVIDER "${config.catalogProvider}" is not implemented`);
   }
 }
 
